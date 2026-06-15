@@ -61,7 +61,7 @@ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap
  <div class="card full"><h3>Charts on charts - volume &amp; average rating over time</h3><div class="h">Monthly review volume (bars) against average star rating (line) on a second axis. Watch the slope, not the level.</div><div id="cTrend" style="height:300px"></div></div>
  <div class="card"><h3>US vs UK - the global contrast</h3><div class="h">Sentiment by market. The US skews far more negative than the UK.</div><div id="cCountry" style="height:300px"></div></div>
  <div class="card"><h3>Star rating distribution</h3><div class="h">Actual reviewer ratings, 1-5 stars.</div><div id="cRating" style="height:300px"></div></div>
- <div class="card full"><h3>Model validation - predicted vs actual stars</h3><div class="h">NLP-predicted star vs reviewer's actual star. A tight diagonal = a trustworthy model.</div><div id="cConf" style="height:320px"></div></div>
+ <div class="card full"><h3>Model validation - predicted vs actual stars</h3><div class="h">Predicted star vs reviewer's actual star. Correct predictions (the diagonal) are green and darken with volume; misclassifications fade to light amber. A dark diagonal = a trustworthy model.</div><div id="cConf" style="height:320px"></div></div>
 </div>
 <div class="note">
  <b>Read in 10 seconds:</b>
@@ -205,11 +205,17 @@ function render(){
 
  // ---- Confusion ----
  const z3=[1,2,3,4,5].map(p=>[1,2,3,4,5].map(a=>d.filter(r=>r.p===p&&r.r===a).length));
- Plotly.react('cConf',[{type:'heatmap',x:['1','2','3','4','5'],y:['1','2','3','4','5'],z:z3,
-   colorscale:[[0,'#f1f7f0'],[0.4,'#bfe0b0'],[1,'#5aa86a']],text:z3,texttemplate:'%{text}',
-   textfont:{color:'#1f2933',size:10},hovertemplate:'Predicted %{y}, Actual %{x}: %{z}<extra></extra>',showscale:false}],
-   {...baseLayout,margin:{t:6,r:10,b:40,l:46},xaxis:{title:'Actual star',gridcolor:GRID},yaxis:{title:'Predicted star',gridcolor:GRID}},CFG);
+ const zDiag=z3.map(function(row,i){return row.map(function(v,j){return i===j?v:null;});});
+ const zOff =z3.map(function(row,i){return row.map(function(v,j){return i===j?null:v;});});
+ const cann=[];
+ z3.forEach(function(row,i){row.forEach(function(v,j){if(v>0)cann.push({x:String(j+1),y:String(i+1),text:String(v),showarrow:false,font:{color:(i===j?'#ffffff':'#9c6a12'),size:11}});});});
+ Plotly.react('cConf',[
+   {type:'heatmap',x:['1','2','3','4','5'],y:['1','2','3','4','5'],z:zOff,xgap:3,ygap:3,
+    colorscale:[[0,'#fdf4e3'],[1,'#e8b76a']],showscale:false,hovertemplate:'Misclassified - predicted %{y}, actual %{x}: %{z}<extra></extra>'},
+   {type:'heatmap',x:['1','2','3','4','5'],y:['1','2','3','4','5'],z:zDiag,xgap:3,ygap:3,
+    colorscale:[[0,'#bfe0c8'],[1,'#14663a']],showscale:false,hovertemplate:'Correct - predicted %{y} = actual %{x}: %{z}<extra></extra>'}],
+   {...baseLayout,margin:{t:6,r:10,b:40,l:46},xaxis:{title:'Actual star',gridcolor:GRID},yaxis:{title:'Predicted star',gridcolor:GRID},annotations:cann},CFG);
 }
 render();
-if(location.hash==='#v'){setTimeout(function(){var e=document.getElementById('cTheme');if(e)e.scrollIntoView({block:'start'});},2200);}
+if(location.hash==='#v'){setTimeout(function(){var e=document.getElementById('cConf');if(e)e.scrollIntoView({block:'start'});},2200);}
 </script></body></html>
