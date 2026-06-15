@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Safety: never commit interview-prep or raw (non-anonymized) data
+*Interview*
+*answers*.json
+build_app.py
+build_master.py
+build_cheatsheet.py
+build_pbi_guide.py
+wingstop_reviews_analyzed.csv
+dataset_*scraper*.csv
